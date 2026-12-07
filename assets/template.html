@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>AI Wrapped</title>
+<style>
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%}
+body{background:#0a0a0f;display:grid;place-items:center;overflow:hidden;font:16px/1.35 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.deck{position:relative;height:min(calc(100svh - 24px),900px);aspect-ratio:9/16;max-width:100vw;border-radius:24px;overflow:hidden;background:var(--bg);color:var(--ink);transition:background-color .45s,color .45s;cursor:pointer;user-select:none;-webkit-user-select:none;box-shadow:0 24px 80px rgb(0 0 0/.55)}
+@media (max-width:540px){.deck{height:100svh;width:100vw;aspect-ratio:auto;border-radius:0}}
+.bars{position:absolute;inset:14px 16px auto;display:flex;gap:4px;z-index:3}
+.bars i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.bars i.on{background:var(--ink)}
+.orb{position:absolute;z-index:1;border-radius:50%;background:var(--acc);pointer-events:none;animation:pop .9s cubic-bezier(.16,1,.3,1) both}
+.orb.ring{background:none;border:clamp(18px,4svh,34px) solid var(--acc)}
+.card{position:absolute;inset:0;z-index:2;padding:56px 26px 26px;display:flex;flex-direction:column;gap:clamp(10px,1.6svh,16px)}
+.card>*{animation:rise .64s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*60ms)}
+h1{font-size:clamp(28px,4.6svh,42px);line-height:1.02;font-weight:900;letter-spacing:-.03em;text-wrap:balance;max-width:14ch}
+.big{font-size:clamp(60px,13svh,128px);line-height:.86;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big.w{font-size:clamp(34px,6.4svh,60px);letter-spacing:-.035em;line-height:.95}
+.big small{font-size:.32em;letter-spacing:-.01em;font-weight:800}
+.sub{font-size:clamp(15px,2.1svh,18px);font-weight:750;opacity:.88}
+.line{margin-top:4px;font-size:clamp(16px,2.3svh,20px);font-weight:700;line-height:1.3;text-wrap:pretty}
+.rank{list-style:none;padding:0;display:grid;gap:clamp(8px,1.3svh,13px)}
+.rank li{display:grid;grid-template-columns:1.5em minmax(0,1fr) auto;column-gap:10px;align-items:baseline;font-weight:800;font-size:clamp(16px,2.4svh,21px)}
+.rank.nonum li{grid-template-columns:minmax(0,1fr) auto}.rank.nonum .n{display:none}.rank.nonum .bar{grid-column:1/3}
+.rank .n{opacity:.55;font-variant-numeric:tabular-nums}
+.rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .v{font-size:.78em;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{grid-column:2/4;height:6px;margin-top:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;background:currentColor;transform-origin:left;animation:grow .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0)*70ms + .2s)}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:3px;height:clamp(110px,22svh,200px)}
+.cols i{display:block;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--ink) 35%,transparent);transform-origin:bottom;animation:growY .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0)*25ms + .2s)}
+.cols i.hi{background:var(--acc)}
+.axis{display:flex;justify-content:space-between;font-size:13px;font-weight:700;opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 13%,transparent);font-weight:800;font-size:clamp(14px,2svh,17px);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.hi{background:var(--acc);color:var(--bg)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:color-mix(in srgb,var(--ink) 11%,transparent);border-radius:16px;padding:12px 14px}
+.tile b{display:block;font-size:clamp(21px,3.4svh,30px);font-weight:900;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.t b{font-size:clamp(17px,2.5svh,22px);white-space:normal;overflow-wrap:anywhere;line-height:1.1}
+.tile span{font-size:13px;font-weight:700;opacity:.8}
+.k{font-size:13px;font-weight:800;opacity:.7}
+.donut{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+.donut svg{width:100%;transform:rotate(-90deg)}
+.legend{display:grid;gap:10px;font-weight:800}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.axes{display:grid;gap:8px}
+.axes div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;font-weight:800;font-size:14px;align-items:center}
+.axes div>span:last-child{text-align:right}
+.axes .on{color:var(--acc)}
+.axes .off{opacity:.45}
+.notes{list-style:none;padding:0;display:grid;gap:9px;font-size:14px;font-weight:600;overflow:auto}
+.notes b{font-weight:850}
+.page{position:absolute;right:18px;top:24px;z-index:3;font-size:12px;font-weight:800;opacity:.55}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes growY{from{transform:scaleY(0)}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck" aria-live="polite"><div class="bars" id="bars"></div><div id="stage"></div><div class="page" id="page"></div></main>
+<script>
+{
+const D = /*__DATA__*/null;
+const S = D.stats, C = D.copy || {}, CC = C.cards || {}, c = S.combined, y = S.year;
+const lang = (l => { try { new Intl.NumberFormat(l); return l; } catch (e) { return 'en'; } })(C.lang || S.language || 'en');
+const L = {
+  en: {hours:'hours with AI', days:'active days', weeks:'work weeks', prompts:'prompts', sessions:'sessions', novels:"novels' worth of answers",
+    share:'of AI responses', skills:'Top skills · times used', ofEdits:'of file edits', uses:'calls', ofPrompts:'of your prompts', perHour:'Prompts per hour of day', perMonth:'Prompts per month', words:'Most used words in your prompts', prompt:'prompt', peak:'peak hour', streak:'day streak', median:'median session', longest:'longest session',
+    min:'min', perSession:'Sessions by number of prompts', slash:'Slash commands · times typed', please:'prompts saying please or thanks', wtf:'prompts with a swear word', why:'prompts asking why', fix:'prompts asking for a fix',
+    cache:'of input tokens read from cache', api:'API value (USD)', tokens:'tokens processed', added:'lines added', removed:'lines removed', topModel:'top model', topProject:'top project',
+    tip:'Tip for next year', gap:'days with prompts but no token or model data', nav:'Tap, click or press → to start', empty:'No AI sessions found this year', noData:`no data for ${y}`, calls:'calls',
+    titles:{intro:`Your ${y} AI Wrapped`, empty:'Quiet year', hours:'Time well spent', prompts:'You kept them busy', models:'Your top models',
+      projects:'Your top projects', languages:'Your top genres', tools:'Your tool belt', clock:'Your AI clock', days:'Your biggest day',
+      sessions:'Session shape', words:'Your words', lineup:'Your lineup', tokens:'The token bill', personality:'Your AI personality',
+      summary:`${y}, wrapped`, notes:'Data notes'},
+    axes:[['Delegator','Pilot'],['Night owl','Early bird'],['Marathoner','Sprinter'],['Explorer','Loyalist']]},
+  fr: {hours:"heures avec l'IA", days:'jours actifs', weeks:'semaines de travail', prompts:'prompts', sessions:'sessions', novels:'romans de réponses',
+    share:'des réponses IA', skills:'Skills favoris · utilisations', ofEdits:'des fichiers modifiés', uses:'appels', ofPrompts:'de tes prompts', perHour:'Prompts par heure', perMonth:'Prompts par mois', words:'Mots les plus utilisés dans tes prompts', prompt:'prompt', peak:'heure de pointe', streak:'jours de suite', median:'session médiane', longest:'plus longue session',
+    min:'min', perSession:'Sessions par nombre de prompts', slash:'Commandes slash · fois tapées', please:'prompts avec merci ou svp', wtf:'prompts avec un juron', why:'prompts qui demandent pourquoi', fix:'prompts qui demandent un fix',
+    cache:'des tokens lus depuis le cache', api:'valeur API (USD)', tokens:'tokens traités', added:'lignes ajoutées', removed:'lignes supprimées', topModel:'modèle n°1', topProject:'projet n°1',
+    tip:"Astuce pour l'an prochain", gap:'jours avec des prompts mais sans données de tokens ni de modèles', nav:'Touche, clique ou appuie sur → pour commencer', empty:'Aucune session IA trouvée cette année', noData:`aucune donnée en ${y}`, calls:'appels',
+    titles:{intro:`Ton AI Wrapped ${y}`, empty:'Année calme', hours:'Du temps bien investi', prompts:'Tu les as bien occupés', models:'Tes modèles préférés',
+      projects:'Tes projets phares', languages:'Tes genres favoris', tools:'Ta boîte à outils', clock:'Ton horloge IA', days:'Ton plus gros jour',
+      sessions:'Tes sessions', words:'Tes mots', lineup:'Ton équipe', tokens:'La note de tokens', personality:'Ta personnalité IA',
+      summary:`${y} en bref`, notes:'Notes sur les données'},
+    axes:[['Délégateur','Pilote'],['Oiseau de nuit','Lève-tôt'],['Marathonien','Sprinteur'],['Explorateur','Fidèle']]},
+}[lang.split('-')[0] === 'fr' ? 'fr' : 'en'];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const nf = (n, o) => n == null || isNaN(n) ? '–' : new Intl.NumberFormat(lang, o).format(n);
+const compact = n => nf(n, {notation: 'compact', maximumFractionDigits: 1});
+const pct = n => nf(n / 100, {style: 'percent', maximumFractionDigits: 0});
+const date = d => new Date(d + 'T12:00:00').toLocaleDateString(lang, {day: 'numeric', month: 'long'});
+const has = a => Array.isArray(a) && a.length > 0;
+const rank = (items, val, from = 1) => { const m = Math.max(...items.map(x => x.count), 1); return `<ol class="rank${from ? '' : ' nonum'}">${items.map((x, i) => `<li><span class="n">${from ? i + from : ''}</span><span class="nm">${esc(x.name)}</span><span class="v">${val(x)}</span><div class="bar"><i style="width:${Math.max(3, 100 * x.count / m)}%;--d:${i}"></i></div></li>`).join('')}</ol>`; };
+const cols = (vals, hi) => { const m = Math.max(...vals, 1); return `<div class="cols">${vals.map((v, i) => `<i class="${i === hi ? 'hi' : ''}" style="height:${Math.max(2, 100 * v / m)}%;--d:${i}"></i>`).join('')}</div>`; };
+const tile = (v, label, text) => `<div class="tile${text ? ' t' : ''}"><b>${v}</b><span>${esc(label)}</span></div>`;
+
+const tk = c?.tokens || {};
+const P = S.personality;
+const cards = [
+  {id:'intro', bg:'#ff3d8b', ink:'#1a0010', acc:'#ffe14d', orb:'width:120%;aspect-ratio:1;right:-55%;bottom:-27%',
+    when: () => true, body: () => `<div class="big">${y}</div><p class="k">${esc(L.nav)}</p>`},
+  {id:'empty', bg:'#15151d', ink:'#ffffff', acc:'#ff3d8b', orb:'width:70%;aspect-ratio:1;right:-20%;bottom:-16%', ring:1,
+    when: () => !c, body: () => `<p class="sub">${esc(L.empty)}</p>`},
+  {id:'hours', bg:'#2323ff', ink:'#ffffff', acc:'#c6ff3d', orb:'width:80%;aspect-ratio:1;right:-30%;bottom:-18%',
+    when: () => c?.hours_with_ai, body: () => `<div class="big">${nf(Math.round(c.hours_with_ai))}</div><p class="sub">${esc(L.hours)}</p>
+      <div class="tiles">${tile(nf(c.active_days), L.days)}${tile(nf(c.hours_with_ai / 40, {maximumFractionDigits: 1}), L.weeks)}</div>`},
+  {id:'prompts', bg:'#c6ff3d', ink:'#0d1a00', acc:'#2323ff', orb:'width:75%;aspect-ratio:1;left:-30%;bottom:-17%', ring:1,
+    when: () => c?.prompts, body: () => `<div class="big">${nf(c.prompts)}</div><p class="sub">${esc(L.prompts)} · ${nf(c.sessions)} ${esc(L.sessions)}</p>
+      ${Math.round(tk.output / 120000) ? `<div class="tiles">${tile(nf(Math.round(tk.output / 120000)), L.novels)}</div>` : ''}`},
+  {id:'models', bg:'#15151d', ink:'#ffffff', acc:'#ff3d8b', orb:'width:70%;aspect-ratio:1;right:-28%;bottom:-16%',
+    when: () => has(c?.top_models), body: () => `<div class="big w">${esc(c.top_models[0].name)}</div><p class="sub">${pct(c.top_models[0].share)} ${esc(L.share)}</p>
+      ${rank(c.top_models.slice(1), x => `${pct(x.share)} ${esc(L.share)}`, 2)}`},
+  {id:'projects', bg:'#ff6a1a', ink:'#1f0900', acc:'#fff1c2', orb:'width:95%;aspect-ratio:1;right:-40%;bottom:-21%', ring:1,
+    when: () => has(c?.top_projects), body: () => rank(c.top_projects, x => `${nf(x.count)} ${esc(L.prompts)}`)},
+  {id:'languages', bg:'#12d6df', ink:'#00181a', acc:'#ff3d8b', orb:'width:80%;aspect-ratio:1;left:-35%;bottom:-18%',
+    when: () => has(c?.top_languages), body: () => `<div class="big w">.${esc(c.top_languages[0].name)}</div>${rank(c.top_languages, x => `${pct(x.share)} ${esc(L.ofEdits)}`)}`},
+  {id:'tools', bg:'#7a1cff', ink:'#ffffff', acc:'#c6ff3d', orb:'width:60%;aspect-ratio:1;right:-25%;bottom:-14%', ring:1,
+    when: () => has(c?.top_agent_tools), body: () => `${rank(c.top_agent_tools.slice(0, 6), x => `${compact(x.count)} ${esc(L.uses)}`)}
+      ${has(c.top_skills) ? `<p class="k">${esc(L.skills)}</p><div class="chips">${c.top_skills.map((x, i) => `<span class="chip${i ? '' : ' hi'}">${esc(x.name)} ×${nf(x.count)}</span>`).join('')}</div>` : ''}`},
+  {id:'clock', bg:'#0c1445', ink:'#ffffff', acc:'#ffe14d', orb:'width:40%;aspect-ratio:1;right:-12%;bottom:-9%',
+    when: () => c?.prompts_per_hour?.some(Boolean), body: () => `<div class="big">${String(c.peak_hour).padStart(2, '0')}:00</div><p class="sub">${esc(L.peak)}</p>
+      <p class="k">${esc(L.perHour)}</p>${cols(c.prompts_per_hour, c.peak_hour)}<div class="axis"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>`},
+  {id:'days', bg:'#ffe14d', ink:'#1a1400', acc:'#ff3d8b', orb:'width:55%;aspect-ratio:1;left:-24%;bottom:-12%', ring:1,
+    when: () => c?.biggest_day, body: () => `<div class="big w">${esc(date(c.biggest_day.date))}</div><p class="sub">${nf(c.biggest_day.prompts)} ${esc(L.prompts)}</p>
+      <div class="tiles">${tile(nf(c.longest_streak.days), L.streak)}${tile(nf(c.active_days), L.days)}</div>
+      <p class="k">${esc(L.perMonth)}</p>${cols(c.prompts_per_month, c.prompts_per_month.indexOf(Math.max(...c.prompts_per_month)))}`},
+  {id:'sessions', bg:'#ff3d8b', ink:'#1a0010', acc:'#2323ff', orb:'width:75%;aspect-ratio:1;right:-35%;bottom:-17%',
+    when: () => c?.prompts_per_session, body: () => { const b = c.prompts_per_session;
+      return `<div class="big">${nf(Math.round(c.median_session_minutes))}<small> ${esc(L.min)}</small></div><p class="sub">${esc(L.median)}</p>
+      <p class="k">${esc(L.perSession)}</p>${rank(Object.keys(b).map(k => ({name: `${k.replace('-', '–')} ${k === '1' ? L.prompt : L.prompts}`, count: b[k] || 0})), x => `${nf(x.count)} ${esc(L.sessions)}`, 0)}
+      ${c.longest_session ? `<p class="sub">${esc(L.longest)}: ${nf(Math.round(c.longest_session.minutes / 60 * 10) / 10)} h</p>` : ''}`; }},
+  {id:'words', bg:'#fff1e6', ink:'#1a0010', acc:'#ff6a1a', orb:'width:45%;aspect-ratio:1;right:-20%;bottom:-10%',
+    when: () => has(c?.top_words) || has(c?.top_slash_commands), body: () => `${has(c.top_words) ? `<p class="k">${esc(L.words)}</p>` : ''}<div class="chips">${(c.top_words || []).map((x, i) => `<span class="chip${i ? '' : ' hi'}">${esc(x.name)}</span>`).join('')}</div>
+      ${has(c.top_slash_commands) ? `<p class="k">${esc(L.slash)}</p><div class="chips">${c.top_slash_commands.map(x => `<span class="chip">/${esc(x.name)} ×${nf(x.count)}</span>`).join('')}</div>` : ''}
+      <div class="tiles">${tile(nf(c.counters.please), L.please)}${tile(nf(c.counters.wtf), L.wtf)}${tile(nf(c.counters.why), L.why)}${tile(nf(c.counters.fix), L.fix)}</div>`},
+  {id:'lineup', bg:'#2323ff', ink:'#ffffff', acc:'#ffe14d', orb:'width:65%;aspect-ratio:1;left:-30%;bottom:-15%', ring:1,
+    when: () => (S.tool_split || []).filter(t => t.prompts).length > 1, body: () => {
+      const cs = ['var(--acc)', 'var(--ink)', '#ff3d8b', '#12d6df'], tot = S.tool_split.reduce((a, t) => a + t.prompts, 0), C2 = 2 * Math.PI * 42; let off = 0;
+      const segs = S.tool_split.map((t, i) => { const len = C2 * t.prompts / tot, s = `<circle cx="60" cy="60" r="42" fill="none" stroke="${cs[i % 4]}" stroke-width="22" stroke-dasharray="${len} ${C2 - len}" stroke-dashoffset="${-off}"/>`; off += len; return s; }).join('');
+      return `<div class="big">${pct(S.tool_split[0].share)}</div><p class="sub">${esc(L.ofPrompts)} · ${esc(S.tool_split[0].tool)}</p>
+      <div class="donut"><svg viewBox="0 0 120 120" aria-hidden="true">${segs}</svg><div class="legend">${S.tool_split.map((t, i) => `<div><span style="background:${cs[i % 4]}"></span>${esc(t.tool)} · ${nf(t.prompts)} ${esc(L.prompts)}</div>`).join('')}</div></div>`; }},
+  {id:'tokens', bg:'#15151d', ink:'#ffffff', acc:'#12d6df', orb:'width:80%;aspect-ratio:1;right:-40%;bottom:-18%',
+    when: () => tk.total, body: () => `<div class="big">${compact(tk.total)}</div><p class="sub">${esc(L.tokens)}</p>
+      <div class="tiles">${c.cache_hit_ratio != null ? tile(pct(c.cache_hit_ratio * 100), L.cache) : ''}${c.api_value_usd != null ? tile(nf(c.api_value_usd, {style: 'currency', currency: 'USD', maximumFractionDigits: 0}), `${L.api} · ${(c.api_value_tools || []).join(', ')}`) : ''}
+      ${c.lines_added ? tile(compact(c.lines_added), `${L.added} · ${c.lines_tools.join(', ')}`) + tile(compact(c.lines_removed), `${L.removed} · ${c.lines_tools.join(', ')}`) : ''}</div>`},
+  {id:'personality', bg:'#7a1cff', ink:'#ffffff', acc:'#ffe14d', orb:'width:95%;aspect-ratio:1;right:-50%;bottom:-21%', ring:1,
+    when: () => P, body: () => { const on = [P.axes.delegator, P.axes.night_owl, P.axes.marathoner, P.axes.explorer];
+      return `<div class="big">${esc(P.code)}</div><p class="sub">${esc(P.name[lang] || P.name.en)}</p>
+      <div class="axes">${L.axes.map(([a, b], i) => `<div><span class="${on[i] ? 'on' : 'off'}">${esc(a)}</span><span>·</span><span class="${on[i] ? 'off' : 'on'}">${esc(b)}</span></div>`).join('')}</div>
+      <p class="sub">${esc(C.personality?.why || (P.why[lang] || P.why.en).join(' '))}</p>`; }},
+  {id:'summary', bg:'#c6ff3d', ink:'#0d1a00', acc:'#7a1cff', orb:'width:70%;aspect-ratio:1;right:-32%;bottom:-16%',
+    when: () => c, body: () => `${P ? `<div class="big w">${esc(P.code)}</div><p class="sub">${esc(P.name[lang] || P.name.en)}</p>` : ''}
+      <div class="tiles">${tile(nf(Math.round(c.hours_with_ai)), L.hours)}${tile(nf(c.prompts), L.prompts)}
+      ${has(c.top_models) ? tile(esc(c.top_models[0].name), L.topModel, 1) : ''}${has(c.top_projects) ? tile(esc(c.top_projects[0].name), L.topProject, 1) : ''}
+      ${tile(nf(c.active_days), L.days)}${tile(nf(c.longest_streak.days), L.streak)}</div>`},
+  {id:'notes', bg:'#f1f1f4', ink:'#14141a', acc:'#2323ff', orb:'width:36%;aspect-ratio:1;right:-16%;bottom:-8%', ring:1,
+    when: () => true, body: () => { const rows = [];
+      for (const [tool, cov] of Object.entries(S.coverage || {})) for (const s of cov) {
+        if (s.days_with_prompts_but_no_token_data) { rows.push(`<li><b>${esc(tool)}</b>: ${nf(s.days_with_prompts_but_no_token_data)} ${esc(L.gap)} (${esc(s.months.join(', '))})</li>`); continue; }
+        rows.push(`<li><b>${esc(tool)}</b> · ${esc(s.source)}: ${s.first ? `${esc(s.first)} → ${esc(s.last)}` : esc(L.noData)}${s.note ? ` · ${esc(s.note)}` : ''}</li>`); }
+      const cleaned = Object.values(S.coverage || {}).flat().some(s => s.cleaned_up);
+      return `<ul class="notes">${rows.join('')}${cleaned ? `<li><b>${esc(L.tip)}</b>: <code>"cleanupPeriodDays": 400</code> in ~/.claude/settings.json</li>` : ''}</ul>`; }},
+].filter(k => k.when());
+
+const deck = document.getElementById('deck'), stage = document.getElementById('stage'), bars = document.getElementById('bars'), page = document.getElementById('page');
+let at = 0;
+const show = n => {
+  at = Math.max(0, Math.min(cards.length - 1, n));
+  const k = cards[at], cp = CC[k.id] || {};
+  deck.style.setProperty('--bg', k.bg); deck.style.setProperty('--ink', k.ink); deck.style.setProperty('--acc', k.acc);
+  const line = cp.line || k.line;
+  stage.innerHTML = `<div class="orb${k.ring ? ' ring' : ''}" style="${k.orb}"></div><section class="card"><h1>${esc(cp.title || L.titles[k.id])}</h1>${k.body()}${line ? `<p class="line">${esc(line)}</p>` : ''}</section>`;
+  [...stage.querySelector('.card').children].forEach((el, i) => el.style.setProperty('--i', i));
+  bars.innerHTML = cards.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('');
+  page.textContent = `${at + 1}/${cards.length}`;
+};
+deck.addEventListener('click', e => { const r = deck.getBoundingClientRect(); show(at + (e.clientX - r.left < r.width * .3 ? -1 : 1)); });
+addEventListener('keydown', e => { if (['ArrowRight', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(at + 1); } if (e.key === 'ArrowLeft') show(at - 1); });
+document.title = L.titles.intro;
+document.documentElement.lang = lang;
+show(Number(location.hash.slice(1)) - 1 || 0);
+}
+</script>
+</body>
+</html>
