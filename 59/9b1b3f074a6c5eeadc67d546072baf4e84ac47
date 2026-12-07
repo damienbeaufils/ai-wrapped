@@ -1,0 +1,31 @@
+.gitignore
+  s_1c9a40886e0d97::t_67be722fdc77a3 1-3
+LICENSE
+  s_1c9a40886e0d97::t_52958813f1cd36 1-21
+SKILL.md
+  s_1c9a40886e0d97::t_8d4efb4669efd1 1-42
+assets/template.html
+  s_1c9a40886e0d97::t_e8cec013ecdddf 1-195
+references/sources.md
+  s_1c9a40886e0d97::t_8dcab4e1ff58e2 1-35
+scripts/extract.py
+  s_1c9a40886e0d97::t_33b903ac3aa8eb 1-785
+scripts/render.py
+  s_1c9a40886e0d97::t_cd3412e0d0e045 1-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "599b1b3f074a6c5eeadc67d546072baf4e84ac47",
+  "prompts": {},
+  "sessions": {
+    "s_1c9a40886e0d97": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7d7bc2dc-4d83-438c-a21c-86b0e700c1cf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Damien Beaufils <damien.beaufils@gmail.com>"
+    }
+  }
+}
